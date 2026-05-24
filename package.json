@@ -1,0 +1,14 @@
+{
+  "name": "lume-peptide-dashboard",
+  "version": "1.0.0",
+  "description": "LUMÉ peptide wellness dashboard (PWA)",
+  "private": true,
+  "scripts": {
+    "start": "python3 -m http.server 3000",
+    "start:serve": "npx --yes serve . -p 3000",
+    "verify": "node scripts/verify-deploy.mjs",
+    "test": "npm run verify"
+  },
+  "keywords": ["pwa", "peptide", "wellness"],
+  "license": "ISC"
+}

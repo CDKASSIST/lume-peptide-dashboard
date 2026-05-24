@@ -1,0 +1,22 @@
+<!-- PWA: install prompt (Chrome/Edge) or iOS Add to Home Screen instructions -->
+<div id="pwa-install-banner" role="dialog" aria-label="Install LUMÉ app">
+  <div class="pwa-install-row">
+    <img class="pwa-install-icon" src="/icons/icon-192x192.png" alt="" width="48" height="48">
+    <div>
+      <div class="pwa-install-title">Install LUMÉ</div>
+      <div class="pwa-install-desc pwa-install-chrome">Add to your home screen for a full-screen wellness app experience. Works offline.</div>
+      <div class="pwa-install-desc pwa-install-ios hidden">On iPhone: tap <strong>Share</strong> <span aria-hidden="true">⎋</span> then <strong>Add to Home Screen</strong>.</div>
+    </div>
+  </div>
+  <div class="pwa-install-actions">
+    <button type="button" class="btn-ghost" data-pwa-dismiss>Not now</button>
+    <button type="button" class="btn-pink hidden" data-pwa-install>Install</button>
+  </div>
+</div>
+
+<div id="pwa-offline-badge" aria-live="polite">Offline — using saved data</div>
+
+<div id="pwa-update-toast">
+  Update available.
+  <button type="button" class="btn-pink" style="margin-top:8px;width:100%;padding:8px;" data-pwa-update>Refresh</button>
+</div>

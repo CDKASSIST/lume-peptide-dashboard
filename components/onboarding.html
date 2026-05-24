@@ -1,0 +1,78 @@
+<!-- ===== ONBOARDING ===== -->
+<div id="onboarding">
+  <div style="width:100%;max-width:480px;padding:24px;text-align:center;">
+    
+    <!-- Step 1: Welcome -->
+    <div class="onboard-step active" id="ob-step-1">
+      <div style="font-size:64px;margin-bottom:16px;animation:fire-bounce 1s ease infinite alternate;">🌸</div>
+      <h1 class="gradient-text" style="font-family:'Playfair Display',serif;font-size:38px;font-weight:600;margin-bottom:8px;">LUMÉ</h1>
+      <p style="font-size:15px;color:var(--muted);margin-bottom:6px;letter-spacing:0.2em;text-transform:uppercase;">Peptide Intelligence</p>
+      <p style="font-size:14px;color:var(--muted);margin-bottom:40px;line-height:1.7;">Your premium personal peptide tracking companion. Beautifully designed for the modern biohacker.</p>
+      <div class="glass" style="padding:24px;margin-bottom:32px;text-align:left;">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+          <span style="font-size:20px;">💊</span>
+          <span style="font-size:14px;">Track your peptide protocols</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+          <span style="font-size:20px;">📊</span>
+          <span style="font-size:14px;">Monitor progress & body metrics</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+          <span style="font-size:20px;">💉</span>
+          <span style="font-size:14px;">Log every injection with ease</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span style="font-size:20px;">🔒</span>
+          <span style="font-size:14px;">100% private, stored on your device</span>
+        </div>
+      </div>
+      <button class="btn-pink" style="width:100%;padding:16px;font-size:16px;" onclick="nextOnboardStep(2)">
+        Get Started <i class="fa fa-arrow-right ml-2"></i>
+      </button>
+    </div>
+
+    <!-- Step 2: Profile -->
+    <div class="onboard-step" id="ob-step-2" style="width:100%;">
+      <div style="font-size:48px;margin-bottom:16px;">👩‍⚕️</div>
+      <h2 style="font-size:26px;font-weight:600;margin-bottom:6px;font-family:'Playfair Display',serif;">Your Profile</h2>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:28px;">Pre-filled with your details. Edit anytime.</p>
+      <div class="glass" style="padding:24px;text-align:left;width:100%;margin-bottom:24px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+          <div>
+            <label class="form-label">Name</label>
+            <input class="form-input" id="ob-name" value="My Wellness Journey" placeholder="Your name">
+          </div>
+          <div>
+            <label class="form-label">Age</label>
+            <input class="form-input" id="ob-age" value="28" type="number">
+          </div>
+          <div>
+            <label class="form-label">Height (cm)</label>
+            <input class="form-input" id="ob-height" value="166" type="number">
+          </div>
+          <div>
+            <label class="form-label">Weight (kg)</label>
+            <input class="form-input" id="ob-weight" value="65" type="number">
+          </div>
+        </div>
+        <div>
+          <label class="form-label">Goal</label>
+          <select class="form-input" id="ob-goal">
+            <option>Body Recomposition</option>
+            <option>Fat Loss</option>
+            <option>Longevity & Anti-aging</option>
+            <option>Muscle Building</option>
+            <option>Skin & Hair Optimization</option>
+            <option>Overall Wellness</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;width:100%;">
+        <button class="btn-ghost" style="flex:1;padding:14px;" onclick="nextOnboardStep(1)">Back</button>
+        <button class="btn-pink" style="flex:2;padding:14px;font-size:15px;" onclick="finishOnboarding()">
+          Launch Dashboard ✨
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

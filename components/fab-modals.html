@@ -1,0 +1,23 @@
+<button id="fab" onclick="showPage('log')" title="Log Injection">
+  <i class="fa fa-plus"></i>
+</button>
+
+<!-- ===== LOG DETAIL MODAL ===== -->
+<div class="modal-overlay" id="log-inspire-modal">
+  <div class="modal-box" style="text-align:center;max-width:420px;">
+    <div id="log-inspire-icon" style="font-size:48px;margin-bottom:12px;">✨</div>
+    <div id="log-inspire-title" style="font-size:18px;font-weight:700;color:#ff4fd8;margin-bottom:10px;">Well done!</div>
+    <p id="log-inspire-message" style="font-size:15px;line-height:1.65;color:var(--text);margin-bottom:20px;"></p>
+    <button class="btn-pink" style="width:100%;padding:12px 18px;" onclick="closeLogInspiration()">Back to Dashboard</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="log-detail-modal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+      <div style="font-size:17px;font-weight:600;">Injection Detail</div>
+      <button onclick="closeModal('log-detail-modal')" class="btn-ghost" style="padding:6px 10px;"><i class="fa fa-times"></i></button>
+    </div>
+    <div id="log-detail-content"></div>
+  </div>
+</div>

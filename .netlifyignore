@@ -1,0 +1,8 @@
+# Exclude from Netlify deploy bundle
+node_modules/
+scripts/
+docs/
+.git/
+.cursor/
+*.log
+.DS_Store

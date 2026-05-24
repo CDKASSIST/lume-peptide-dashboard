@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8">
+<!-- PWA: viewport with safe areas for iPhone notch / home indicator -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>LUMÉ · Peptide Dashboard</title>
+
+<!-- Web App Manifest (install to home screen, standalone mode) -->
+<link rel="manifest" href="/manifest.json">
+
+<!-- Theme & browser chrome (Android + Safari tab) -->
+<meta name="theme-color" content="#0a0a0f">
+<meta name="color-scheme" content="dark">
+
+<!-- Apple iOS: full-screen web app, status bar, home screen title -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LUMÉ">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="LUMÉ">
+<meta name="format-detection" content="telephone=no">
+
+<!-- Apple touch icons (replace PNGs in /icons — see icons/README.md) -->
+<link rel="apple-touch-icon" href="/icons/icon-180x180.png">
+<link rel="apple-touch-icon" sizes="152x152" href="/icons/icon-152x152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="/icons/icon-167x167.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/icon-180x180.png">
+
+<!-- iOS splash screens (placeholder: 512 icon; swap for device-specific PNGs in production) -->
+<link rel="apple-touch-startup-image" href="/icons/icon-512x512.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="/icons/icon-512x512.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="/icons/icon-512x512.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="/icons/icon-512x512.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+
+<!-- Standard favicon / PWA icons -->
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192x192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512x512.png">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['DM Sans', 'sans-serif'],
+          serif: ['Playfair Display', 'serif'],
+        },
+        colors: {
+          motsc: { DEFAULT: '#ff4fd8', light: '#ff66e5', dark: '#cc33ae' },
+          ghkcu: { DEFAULT: '#ff8fb8', light: '#ffb3cc', dark: '#cc6690' },
+          cjc: { DEFAULT: '#d633ff', light: '#e566ff', dark: '#aa22cc' },
+          reta: { DEFAULT: '#ff1493', light: '#ff69b4', dark: '#cc0066' },
+          base: { 900: '#0a0a0f', 800: '#111118', 700: '#18181f', 600: '#22222d', 500: '#2d2d3a' },
+        }
+      }
+    }
+  }
+</script>
+
+
+<link rel="stylesheet" href="/css/variables.css">
+<link rel="stylesheet" href="/css/main.css">
+<link rel="stylesheet" href="/css/animations.css">
+<link rel="stylesheet" href="/css/pwa.css">
+</head>
+<body>
+
+<!-- PWA: install prompt (Chrome/Edge) or iOS Add to Home Screen instructions -->
+<div id="pwa-install-banner" role="dialog" aria-label="Install LUMÉ app">
+  <div class="pwa-install-row">
+    <img class="pwa-install-icon" src="/icons/icon-192x192.png" alt="" width="48" height="48">
+    <div>
+      <div class="pwa-install-title">Install LUMÉ</div>
+      <div class="pwa-install-desc pwa-install-chrome">Add to your home screen for a full-screen wellness app experience. Works offline.</div>
+      <div class="pwa-install-desc pwa-install-ios hidden">On iPhone: tap <strong>Share</strong> <span aria-hidden="true">⎋</span> then <strong>Add to Home Screen</strong>.</div>
+    </div>
+  </div>
+  <div class="pwa-install-actions">
+    <button type="button" class="btn-ghost" data-pwa-dismiss>Not now</button>
+    <button type="button" class="btn-pink hidden" data-pwa-install>Install</button>
+  </div>
+</div>
+
+<div id="pwa-offline-badge" aria-live="polite">Offline — using saved data</div>
+
+<div id="pwa-update-toast">
+  Update available.
+  <button type="button" class="btn-pink" style="margin-top:8px;width:100%;padding:8px;" data-pwa-update>Refresh</button>
+</div>
+
+<!-- AURORA BACKGROUND -->
+<div class="bg-aurora"></div>
+
+<!-- PARTICLES (generated by JS) -->
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container"></div>
+
+<!-- CONFETTI CONTAINER -->
+<div id="confetti-container"></div>
+
+<!-- ===== ONBOARDING ===== -->
+<div id="onboarding">
+  <div style="width:100%;max-width:480px;padding:24px;text-align:center;">
+    
+    <!-- Step 1: Welcome -->
+    <div class="onboard-step active" id="ob-step-1">
+      <div style="font-size:64px;margin-bottom:16px;animation:fire-bounce 1s ease infinite alternate;">🌸</div>
+      <h1 class="gradient-text" style="font-family:'Playfair Display',serif;font-size:38px;font-weight:600;margin-bottom:8px;">LUMÉ</h1>
+      <p style="font-size:15px;color:var(--muted);margin-bottom:6px;letter-spacing:0.2em;text-transform:uppercase;">Peptide Intelligence</p>
+      <p style="font-size:14px;color:var(--muted);margin-bottom:40px;line-height:1.7;">Your premium personal peptide tracking companion. Beautifully designed for the modern biohacker.</p>
+      <div class="glass" style="padding:24px;margin-bottom:32px;text-align:left;">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+          <span style="font-size:20px;">💊</span>
+          <span style="font-size:14px;">Track your peptide protocols</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+          <span style="font-size:20px;">📊</span>
+          <span style="font-size:14px;">Monitor progress & body metrics</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+          <span style="font-size:20px;">💉</span>
+          <span style="font-size:14px;">Log every injection with ease</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span style="font-size:20px;">🔒</span>
+          <span style="font-size:14px;">100% private, stored on your device</span>
+        </div>
+      </div>
+      <button class="btn-pink" style="width:100%;padding:16px;font-size:16px;" onclick="nextOnboardStep(2)">
+        Get Started <i class="fa fa-arrow-right ml-2"></i>
+      </button>
+    </div>
+
+    <!-- Step 2: Profile -->
+    <div class="onboard-step" id="ob-step-2" style="width:100%;">
+      <div style="font-size:48px;margin-bottom:16px;">👩‍⚕️</div>
+      <h2 style="font-size:26px;font-weight:600;margin-bottom:6px;font-family:'Playfair Display',serif;">Your Profile</h2>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:28px;">Pre-filled with your details. Edit anytime.</p>
+      <div class="glass" style="padding:24px;text-align:left;width:100%;margin-bottom:24px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+          <div>
+            <label class="form-label">Name</label>
+            <input class="form-input" id="ob-name" value="My Wellness Journey" placeholder="Your name">
+          </div>
+          <div>
+            <label class="form-label">Age</label>
+            <input class="form-input" id="ob-age" value="28" type="number">
+          </div>
+          <div>
+            <label class="form-label">Height (cm)</label>
+            <input class="form-input" id="ob-height" value="166" type="number">
+          </div>
+          <div>
+            <label class="form-label">Weight (kg)</label>
+            <input class="form-input" id="ob-weight" value="65" type="number">
+          </div>
+        </div>
+        <div>
+          <label class="form-label">Goal</label>
+          <select class="form-input" id="ob-goal">
+            <option>Body Recomposition</option>
+            <option>Fat Loss</option>
+            <option>Longevity & Anti-aging</option>
+            <option>Muscle Building</option>
+            <option>Skin & Hair Optimization</option>
+            <option>Overall Wellness</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;width:100%;">
+        <button class="btn-ghost" style="flex:1;padding:14px;" onclick="nextOnboardStep(1)">Back</button>
+        <button class="btn-pink" style="flex:2;padding:14px;font-size:15px;" onclick="finishOnboarding()">
+          Launch Dashboard ✨
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SIDEBAR ===== -->
+<div id="sidebar">
+  <div style="padding:20px 16px;border-bottom:1px solid rgba(255,100,180,0.08);">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#ff4fd8,#d633ff);display:flex;align-items:center;justify-content:center;font-size:18px;">🌸</div>
+      <div>
+        <div style="font-family:'Playfair Display',serif;font-size:18px;font-weight:600;line-height:1.2;" class="gradient-text">LUMÉ</div>
+        <div style="font-size:10px;color:var(--muted);letter-spacing:0.15em;text-transform:uppercase;">Peptide Intelligence</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- User badge -->
+  <div style="padding:14px 16px;border-bottom:1px solid rgba(255,100,180,0.06);">
+    <div class="glass" style="padding:12px;display:flex;align-items:center;gap:10px;">
+      <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,rgba(255,79,216,0.3),rgba(214,51,255,0.2));display:flex;align-items:center;justify-content:center;font-size:16px;border:2px solid rgba(255,79,216,0.2);">✨</div>
+      <div>
+        <div style="font-size:13px;font-weight:600;" id="sidebar-name">Loading...</div>
+        <div style="font-size:11px;color:var(--muted);" id="sidebar-stats">28y · 166cm · 65kg</div>
+      </div>
+    </div>
+  </div>
+
+  <nav style="padding:10px 0;flex:1;overflow-y:auto;">
+    <div style="padding:8px 16px 4px;font-size:10px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;">Main</div>
+    <div class="nav-item active" onclick="showPage('dashboard')">
+      <i class="fa fa-home" style="width:16px;"></i> Dashboard
+    </div>
+    <div class="nav-item" onclick="showPage('log')">
+      <i class="fa fa-syringe" style="width:16px;"></i> Log Injection
+    </div>
+    <div class="nav-item" onclick="showPage('calendar')">
+      <i class="fa fa-calendar" style="width:16px;"></i> Calendar
+    </div>
+    <div class="nav-item" onclick="showPage('history')">
+      <i class="fa fa-clock-rotate-left" style="width:16px;"></i> History
+    </div>
+    
+    <div style="padding:8px 16px 4px;font-size:10px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-top:8px;">Tracking</div>
+    <div class="nav-item" onclick="showPage('progress')">
+      <i class="fa fa-chart-line" style="width:16px;"></i> Progress
+    </div>
+    <div class="nav-item" onclick="showPage('metrics')">
+      <i class="fa fa-heart-pulse" style="width:16px;"></i> Body Metrics
+    </div>
+    <div class="nav-item" onclick="showPage('inventory')">
+      <i class="fa fa-vials" style="width:16px;"></i> Vial Inventory
+    </div>
+    
+    <div style="padding:8px 16px 4px;font-size:10px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-top:8px;">Tools</div>
+    <div class="nav-item" onclick="showPage('dosing-guide')">
+      <i class="fa fa-book-medical" style="width:16px;"></i> Beginner Dosing Guide
+    </div>
+    <div class="nav-item" onclick="showPage('peptides')">
+      <i class="fa fa-database" style="width:16px;"></i> Peptide Database
+    </div>
+    <div class="nav-item" onclick="showPage('calculator')">
+      <i class="fa fa-calculator" style="width:16px;"></i> Calculators
+    </div>
+    <div class="nav-item" onclick="showPage('protocol')">
+      <i class="fa fa-clipboard-list" style="width:16px;"></i> Protocol Builder
+    </div>
+    <div class="nav-item" onclick="showPage('safety')">
+      <i class="fa fa-shield-heart" style="width:16px;"></i> Safety Guide
+    </div>
+    
+    <div style="padding:8px 16px 4px;font-size:10px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-top:8px;">Settings</div>
+    <div class="nav-item" onclick="toggleDarkMode()">
+      <i class="fa fa-sun" id="theme-icon" style="width:16px;"></i> <span id="theme-label">Light Mode</span>
+    </div>
+    <div class="nav-item" onclick="exportData()">
+      <i class="fa fa-download" style="width:16px;"></i> Export Data
+    </div>
+    <div class="nav-item" onclick="document.getElementById('import-file').click()">
+      <i class="fa fa-upload" style="width:16px;"></i> Import Data
+    </div>
+    <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+  </nav>
+
+  <!-- Streak widget -->
+  <div style="padding:12px 16px;border-top:1px solid rgba(255,100,180,0.08);">
+    <div class="glass" style="padding:12px;display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:2px;">Injection Streak</div>
+        <div style="font-size:20px;font-weight:700;color:#ff4fd8;" id="sidebar-streak">0 days</div>
+      </div>
+      <span style="font-size:28px;" class="streak-fire">🔥</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MOBILE NAV ===== -->
+<div id="mobile-nav">
+  <div onclick="showPage('dashboard')" style="display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 12px;border-radius:10px;" class="mob-nav-item active">
+    <i class="fa fa-home" style="font-size:18px;color:#ff4fd8;"></i>
+    <span style="font-size:10px;color:#ff4fd8;font-weight:600;">Home</span>
+  </div>
+  <div onclick="showPage('log')" style="display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 12px;border-radius:10px;" class="mob-nav-item">
+    <i class="fa fa-syringe" style="font-size:18px;color:var(--muted);"></i>
+    <span style="font-size:10px;color:var(--muted);">Log</span>
+  </div>
+  <div onclick="showPage('calendar')" style="display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 12px;border-radius:10px;" class="mob-nav-item">
+    <i class="fa fa-calendar" style="font-size:18px;color:var(--muted);"></i>
+    <span style="font-size:10px;color:var(--muted);">Calendar</span>
+  </div>
+  <div onclick="showPage('progress')" style="display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 12px;border-radius:10px;" class="mob-nav-item">
+    <i class="fa fa-chart-line" style="font-size:18px;color:var(--muted);"></i>
+    <span style="font-size:10px;color:var(--muted);">Progress</span>
+  </div>
+  <div onclick="showPage('dosing-guide')" style="display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 12px;border-radius:10px;" class="mob-nav-item">
+    <i class="fa fa-book-medical" style="font-size:18px;color:var(--muted);"></i>
+    <span style="font-size:10px;color:var(--muted);">Guide</span>
+  </div>
+</div>
+
+<!-- ===== MAIN CONTENT ===== -->
+<div id="main-content">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <button onclick="toggleSidebar()" class="btn-ghost" style="padding:8px 12px;display:none;" id="menu-btn">
+        <i class="fa fa-bars"></i>
+      </button>
+      <div>
+        <div style="font-size:16px;font-weight:600;" id="topbar-greeting">Good morning Cheral 💕</div>
+        <div style="font-size:12px;color:var(--muted);" id="topbar-date">Loading...</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <!-- Quick search -->
+      <div style="position:relative;">
+        <input type="text" placeholder="Search logs..." class="form-input" style="padding-left:34px;width:180px;" id="global-search" oninput="globalSearch(this.value)">
+        <i class="fa fa-search" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;"></i>
+      </div>
+      <!-- Notification bell -->
+      <button class="btn-ghost" style="padding:9px 12px;position:relative;" onclick="showMissedWarnings()">
+        <i class="fa fa-bell"></i>
+        <span id="notif-badge" style="display:none;position:absolute;top:4px;right:4px;width:8px;height:8px;background:#ff1493;border-radius:50%;"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- =================== DASHBOARD PAGE =================== -->
+  <div id="page-dashboard" class="page active" style="padding:24px;">
+    
+    <!-- Greeting + quick stats row -->
+    <div style="margin-bottom:24px;">
+      <h1 class="section-header">Your Dashboard <span style="font-size:16px;font-family:'DM Sans',sans-serif;">🌸</span></h1>
+      <p class="section-sub">Welcome back. Here's your health overview for today.</p>
+    </div>
+
+    <!-- STAT CARDS ROW -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:24px;">
+      
+      <div class="glass glass-hover stat-card">
+        <div style="color:var(--muted);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;"><i class="fa fa-weight-scale mr-1"></i> Weight</div>
+        <div style="font-size:28px;font-weight:700;color:#ff4fd8;" id="stat-weight">65.0</div>
+        <div style="font-size:11px;color:var(--muted);">kg · <span id="stat-weight-change" style="color:#ff8fb8;">+0.0 this week</span></div>
+      </div>
+
+      <div class="glass glass-hover stat-card">
+        <div style="color:var(--muted);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;"><i class="fa fa-syringe mr-1"></i> This Week</div>
+        <div style="font-size:28px;font-weight:700;color:#d633ff;" id="stat-weekly-inj">0</div>
+        <div style="font-size:11px;color:var(--muted);">injections logged</div>
+      </div>
+
+      <div class="glass glass-hover stat-card">
+        <div style="color:var(--muted);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;"><i class="fa fa-fire mr-1"></i> Streak</div>
+        <div style="font-size:28px;font-weight:700;color:#ff1493;" id="stat-streak">0</div>
+        <div style="font-size:11px;color:var(--muted);">days consecutive</div>
+      </div>
+
+      <div class="glass glass-hover stat-card">
+        <div style="color:var(--muted);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;"><i class="fa fa-percent mr-1"></i> Adherence</div>
+        <div style="font-size:28px;font-weight:700;color:#ff8fb8;" id="stat-adherence">0%</div>
+        <div style="font-size:11px;color:var(--muted);">this week</div>
+      </div>
+
+      <div class="glass glass-hover stat-card">
+        <div style="color:var(--muted);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;"><i class="fa fa-droplet mr-1"></i> Hydration</div>
+        <div style="font-size:28px;font-weight:700;color:#ff4fd8;" id="stat-water">–</div>
+        <div style="font-size:11px;color:var(--muted);">glasses today</div>
+      </div>
+
+      <div class="glass glass-hover stat-card">
+        <div style="color:var(--muted);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;"><i class="fa fa-moon mr-1"></i> Last Sleep</div>
+        <div style="font-size:28px;font-weight:700;color:#d633ff;" id="stat-sleep">–</div>
+        <div style="font-size:11px;color:var(--muted);">hours</div>
+      </div>
+    </div>
+
+    <!-- UPCOMING DOSE CALENDAR -->
+    <div class="glass" style="padding:22px;margin-bottom:24px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+        <div>
+          <div style="font-size:14px;font-weight:600;">Upcoming Doses</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px;" id="dash-schedule-subtitle">Protocol from 24 May 2026 · MOTS-C Mon/Wed/Fri</div>
+        </div>
+        <button class="btn-ghost" style="padding:6px 12px;font-size:12px;" onclick="showPage('calendar')">Full calendar</button>
+      </div>
+      <div class="dash-schedule-grid">
+        <div class="dash-cal-wrap dash-cal">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <button class="btn-ghost" style="padding:5px 8px;font-size:11px;" onclick="changeDashScheduleMonth(-1)"><i class="fa fa-chevron-left"></i></button>
+            <div style="font-size:12px;font-weight:600;" id="dash-cal-month-label"></div>
+            <button class="btn-ghost" style="padding:5px 8px;font-size:11px;" onclick="changeDashScheduleMonth(1)"><i class="fa fa-chevron-right"></i></button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px;">
+            <div style="text-align:center;font-size:9px;font-weight:600;color:var(--muted);">S</div>
+            <div style="text-align:center;font-size:9px;font-weight:600;color:var(--muted);">M</div>
+            <div style="text-align:center;font-size:9px;font-weight:600;color:var(--muted);">T</div>
+            <div style="text-align:center;font-size:9px;font-weight:600;color:var(--muted);">W</div>
+            <div style="text-align:center;font-size:9px;font-weight:600;color:var(--muted);">T</div>
+            <div style="text-align:center;font-size:9px;font-weight:600;color:var(--muted);">F</div>
+            <div style="text-align:center;font-size:9px;font-weight:600;color:var(--muted);">S</div>
+          </div>
+          <div id="dash-schedule-calendar" style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;"></div>
+          <div style="display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:10px;color:var(--muted);">
+            <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;border:2px solid #ff4fd8;background:rgba(255,79,216,0.15);vertical-align:middle;margin-right:4px;"></span> Selected</span>
+            <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:linear-gradient(160deg,rgba(255,79,216,0.35),rgba(214,51,255,0.2));vertical-align:middle;margin-right:4px;"></span> Injection day</span>
+            <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff4fd8;vertical-align:middle;margin-right:4px;"></span> Today</span>
+          </div>
+          <div id="dash-cal-peptide-legend" style="display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:8px;font-size:9px;color:var(--muted);"></div>
+          <div id="dash-schedule-day-detail" style="margin-top:12px;min-height:48px;"></div>
+        </div>
+        <div class="dash-upcoming-panel">
+          <div style="font-size:12px;font-weight:600;margin-bottom:8px;">Next 7 days</div>
+          <div id="dashboard-upcoming-list"></div>
+        </div>
+      </div>
+      <details style="margin-top:16px;">
+        <summary style="font-size:13px;font-weight:600;cursor:pointer;color:var(--muted);">Full schedule from 24 May (first 4 weeks)</summary>
+        <div style="overflow-x:auto;margin-top:12px;max-height:240px;overflow-y:auto;">
+          <table class="data-table" id="dash-full-schedule-table" style="font-size:12px;">
+            <thead><tr><th>Date</th><th>Peptide</th><th>When</th><th>Dose</th><th>Volume</th><th>Status</th></tr></thead>
+            <tbody id="dash-full-schedule-tbody"></tbody>
+          </table>
+        </div>
+      </details>
+      <p style="font-size:11px;color:var(--muted);margin-top:12px;line-height:1.5;">Tracking only — confirm your protocol with your doctor. Planned doses are reminders; log each injection when taken.</p>
+    </div>
+
+    <!-- MIDDLE ROW: adherence rings + today's checklist -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;">
+      
+      <!-- Weekly adherence rings -->
+      <div class="glass" style="padding:22px;">
+        <div style="font-size:14px;font-weight:600;margin-bottom:16px;">Weekly Protocol Adherence</div>
+        <div style="display:flex;justify-content:space-around;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div class="ring-container" style="flex-direction:column;gap:6px;">
+            <svg class="ring-svg" width="72" height="72" viewBox="0 0 72 72">
+              <circle class="ring-track" cx="36" cy="36" r="28" stroke-width="6"/>
+              <circle class="ring-fill" id="ring-motsc" cx="36" cy="36" r="28" stroke="#ff4fd8" stroke-width="6" stroke-dasharray="176" stroke-dashoffset="176"/>
+            </svg>
+            <div class="ring-label" style="position:absolute;"><div style="font-size:13px;font-weight:700;color:#ff4fd8;" id="ring-motsc-pct">0%</div></div>
+            <div style="font-size:10px;color:var(--muted);text-align:center;">MOTS-C</div>
+          </div>
+          <div class="ring-container" style="flex-direction:column;gap:6px;">
+            <svg class="ring-svg" width="72" height="72" viewBox="0 0 72 72">
+              <circle class="ring-track" cx="36" cy="36" r="28" stroke-width="6"/>
+              <circle class="ring-fill" id="ring-ghkcu" cx="36" cy="36" r="28" stroke="#ff8fb8" stroke-width="6" stroke-dasharray="176" stroke-dashoffset="176"/>
+            </svg>
+            <div class="ring-label"><div style="font-size:13px;font-weight:700;color:#ff8fb8;" id="ring-ghkcu-pct">0%</div></div>
+            <div style="font-size:10px;color:var(--muted);text-align:center;">GHK-CU</div>
+          </div>
+          <div class="ring-container" style="flex-direction:column;gap:6px;">
+            <svg class="ring-svg" width="72" height="72" viewBox="0 0 72 72">
+              <circle class="ring-track" cx="36" cy="36" r="28" stroke-width="6"/>
+              <circle class="ring-fill" id="ring-cjc" cx="36" cy="36" r="28" stroke="#d633ff" stroke-width="6" stroke-dasharray="176" stroke-dashoffset="176"/>
+            </svg>
+            <div class="ring-label"><div style="font-size:13px;font-weight:700;color:#d633ff;" id="ring-cjc-pct">0%</div></div>
+            <div style="font-size:10px;color:var(--muted);text-align:center;">CJC+Ipa</div>
+          </div>
+          <div class="ring-container" style="flex-direction:column;gap:6px;">
+            <svg class="ring-svg" width="72" height="72" viewBox="0 0 72 72">
+              <circle class="ring-track" cx="36" cy="36" r="28" stroke-width="6"/>
+              <circle class="ring-fill" id="ring-reta" cx="36" cy="36" r="28" stroke="#ff1493" stroke-width="6" stroke-dasharray="176" stroke-dashoffset="176"/>
+            </svg>
+            <div class="ring-label"><div style="font-size:13px;font-weight:700;color:#ff1493;" id="ring-reta-pct">0%</div></div>
+            <div style="font-size:10px;color:var(--muted);text-align:center;">Reta</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Today's checklist -->
+      <div class="glass" style="padding:22px;">
+        <div style="font-size:14px;font-weight:600;margin-bottom:4px;">Today's Protocol</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:14px;" id="today-date-label">Loading...</div>
+        <div id="today-checklist" style="display:flex;flex-direction:column;gap:10px;">
+          <!-- rendered by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM ROW: recent injections timeline + vial inventory -->
+    <div style="display:grid;grid-template-columns:3fr 2fr;gap:16px;margin-bottom:24px;">
+      
+      <!-- Injection timeline -->
+      <div class="glass" style="padding:22px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+          <div style="font-size:14px;font-weight:600;">Recent Injections</div>
+          <button class="btn-ghost" style="padding:6px 12px;font-size:12px;" onclick="showPage('history')">View all</button>
+        </div>
+        <div id="timeline-container" style="max-height:280px;overflow-y:auto;">
+          <!-- rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Vial inventory mini -->
+      <div class="glass" style="padding:22px;">
+        <div style="font-size:14px;font-weight:600;margin-bottom:16px;">Vial Status</div>
+        <div id="vial-mini" style="display:flex;flex-direction:column;gap:14px;">
+          <!-- rendered by JS -->
+        </div>
+        <button class="btn-ghost" style="width:100%;padding:8px;font-size:12px;margin-top:14px;" onclick="showPage('inventory')">Manage Inventory</button>
+      </div>
+    </div>
+
+    <!-- MOOD + SIDE EFFECTS banner -->
+    <div class="glass" style="padding:20px;margin-bottom:24px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div>
+          <div style="font-size:14px;font-weight:600;margin-bottom:2px;">How are you feeling today?</div>
+          <div style="font-size:12px;color:var(--muted);">Track mood, energy & wellbeing</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <span class="mood-btn" onclick="quickMood('😴')">😴</span>
+          <span class="mood-btn" onclick="quickMood('😔')">😔</span>
+          <span class="mood-btn" onclick="quickMood('😐')">😐</span>
+          <span class="mood-btn" onclick="quickMood('🙂')">🙂</span>
+          <span class="mood-btn" onclick="quickMood('😄')">😄</span>
+          <span class="mood-btn" onclick="quickMood('🤩')">🤩</span>
+        </div>
+        <button class="btn-pink" onclick="showPage('log')" style="padding:9px 18px;font-size:13px;">
+          <i class="fa fa-plus mr-1"></i> Log Entry
+        </button>
+      </div>
+    </div>
+
+    <!-- Quick chart: weight trend -->
+    <div class="glass" style="padding:22px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <div style="font-size:14px;font-weight:600;">Weight Trend</div>
+        <button class="btn-ghost" style="padding:6px 12px;font-size:12px;" onclick="showPage('progress')">Full View</button>
+      </div>
+      <div style="position:relative;height:180px;">
+        <canvas id="dash-weight-chart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== LOG INJECTION PAGE =================== -->
+  <div id="page-log" class="page" style="padding:24px;">
+    <h1 class="section-header">Log Injection 💉</h1>
+    <p class="section-sub">Record your injection details below.</p>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:900px;">
+      
+      <div class="glass" style="padding:24px;">
+        <div style="font-size:15px;font-weight:600;margin-bottom:20px;">Injection Details</div>
+        
+        <div style="margin-bottom:14px;">
+          <label class="form-label">Date</label>
+          <input type="date" class="form-input" id="log-date">
+        </div>
+        <div style="margin-bottom:14px;">
+          <label class="form-label">Time</label>
+          <input type="time" class="form-input" id="log-time">
+        </div>
+        <div style="margin-bottom:14px;">
+          <label class="form-label">Peptide</label>
+          <select class="form-input" id="log-peptide" onchange="updateDoseOptions()">
+            <option value="">Select peptide...</option>
+            <option value="motsc">MOTS-C</option>
+            <option value="ghkcu">GHK-CU</option>
+            <option value="cjc">CJC-1295 + Ipamorelin</option>
+            <option value="reta">Retatrutide</option>
+          </select>
+        </div>
+        <div style="margin-bottom:14px;">
+          <label class="form-label">Dose Level</label>
+          <select class="form-input" id="log-dose-level" onchange="updateDoseFromLevel()">
+            <option value="">Select dose level...</option>
+          </select>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+          <div>
+            <label class="form-label">Volume (units)</label>
+            <input type="number" class="form-input" id="log-units" step="1" min="0" placeholder="e.g. 10" oninput="calcMcg()">
+          </div>
+          <div>
+            <label class="form-label">Amount</label>
+            <input type="text" class="form-input" id="log-mcg" placeholder="mcg" readonly style="color:var(--muted);">
+          </div>
+        </div>
+        <div style="margin-bottom:14px;">
+          <label class="form-label">Injection Site</label>
+          <select class="form-input" id="log-site">
+            <option>Abdomen (left)</option>
+            <option>Abdomen (right)</option>
+            <option>Upper thigh (left)</option>
+            <option>Upper thigh (right)</option>
+            <option>Upper arm (left)</option>
+            <option>Upper arm (right)</option>
+            <option>Glute (left)</option>
+            <option>Glute (right)</option>
+          </select>
+        </div>
+        <div style="margin-bottom:14px;">
+          <label class="form-label">Notes</label>
+          <textarea class="form-input" id="log-notes" placeholder="Any observations, feelings, timing..." rows="2" style="resize:none;"></textarea>
+        </div>
+      </div>
+
+      <div class="glass" style="padding:24px;">
+        <div style="font-size:15px;font-weight:600;margin-bottom:20px;">Wellbeing Check-in</div>
+
+        <div style="margin-bottom:16px;">
+          <label class="form-label">Mood</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;" id="mood-selector">
+            <span class="mood-btn" data-mood="😴" onclick="selectMood('😴',this)">😴</span>
+            <span class="mood-btn" data-mood="😔" onclick="selectMood('😔',this)">😔</span>
+            <span class="mood-btn" data-mood="😐" onclick="selectMood('😐',this)">😐</span>
+            <span class="mood-btn" data-mood="🙂" onclick="selectMood('🙂',this)">🙂</span>
+            <span class="mood-btn" data-mood="😄" onclick="selectMood('😄',this)">😄</span>
+            <span class="mood-btn" data-mood="🤩" onclick="selectMood('🤩',this)">🤩</span>
+          </div>
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <label class="form-label">Energy Level: <span id="energy-val" style="color:#ff4fd8;">5</span>/10</label>
+          <input type="range" id="log-energy" min="1" max="10" value="5" style="width:100%;margin-top:8px;" oninput="document.getElementById('energy-val').textContent=this.value">
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <label class="form-label">Sleep Last Night: <span id="sleep-val" style="color:#d633ff;">7</span> hours</label>
+          <input type="range" id="log-sleep" min="0" max="12" value="7" step="0.5" style="width:100%;margin-top:8px;" oninput="document.getElementById('sleep-val').textContent=this.value">
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <label class="form-label">Water Intake: <span id="water-val" style="color:#ff8fb8;">8</span> glasses</label>
+          <input type="range" id="log-water" min="0" max="20" value="8" style="width:100%;margin-top:8px;" oninput="document.getElementById('water-val').textContent=this.value">
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <label class="form-label">Appetite: <span id="appetite-val" style="color:#ff1493;">5</span>/10</label>
+          <input type="range" id="log-appetite" min="1" max="10" value="5" style="width:100%;margin-top:8px;" oninput="document.getElementById('appetite-val').textContent=this.value">
+        </div>
+
+        <div style="margin-bottom:20px;">
+          <label class="form-label">Side Effects (if any)</label>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;" id="side-effect-tags">
+            <span class="side-tag" onclick="toggleSideEffect(this)" style="cursor:pointer;padding:5px 11px;border-radius:20px;font-size:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,100,180,0.1);">None</span>
+            <span class="side-tag" onclick="toggleSideEffect(this)" style="cursor:pointer;padding:5px 11px;border-radius:20px;font-size:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,100,180,0.1);">Nausea</span>
+            <span class="side-tag" onclick="toggleSideEffect(this)" style="cursor:pointer;padding:5px 11px;border-radius:20px;font-size:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,100,180,0.1);">Fatigue</span>
+            <span class="side-tag" onclick="toggleSideEffect(this)" style="cursor:pointer;padding:5px 11px;border-radius:20px;font-size:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,100,180,0.1);">Headache</span>
+            <span class="side-tag" onclick="toggleSideEffect(this)" style="cursor:pointer;padding:5px 11px;border-radius:20px;font-size:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,100,180,0.1);">Redness</span>
+            <span class="side-tag" onclick="toggleSideEffect(this)" style="cursor:pointer;padding:5px 11px;border-radius:20px;font-size:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,100,180,0.1);">Water retention</span>
+            <span class="side-tag" onclick="toggleSideEffect(this)" style="cursor:pointer;padding:5px 11px;border-radius:20px;font-size:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,100,180,0.1);">Hunger increase</span>
+            <span class="side-tag" onclick="toggleSideEffect(this)" style="cursor:pointer;padding:5px 11px;border-radius:20px;font-size:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,100,180,0.1);">Itching</span>
+          </div>
+        </div>
+
+        <button class="btn-pink" style="width:100%;padding:14px;font-size:15px;" onclick="saveLog()">
+          <i class="fa fa-check mr-2"></i> Save Injection Log
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== CALENDAR PAGE =================== -->
+  <div id="page-calendar" class="page" style="padding:24px;">
+    <h1 class="section-header">Calendar 📅</h1>
+    <p class="section-sub">Your injection schedule and history at a glance.</p>
+    
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:20px;">
+      <div class="glass" style="padding:24px;">
+        <!-- Calendar nav -->
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+          <button class="btn-ghost" style="padding:8px 14px;" onclick="changeMonth(-1)"><i class="fa fa-chevron-left"></i></button>
+          <div style="font-size:17px;font-weight:600;" id="cal-month-label"></div>
+          <button class="btn-ghost" style="padding:8px 14px;" onclick="changeMonth(1)"><i class="fa fa-chevron-right"></i></button>
+        </div>
+        <!-- Day labels -->
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:8px;">
+          <div style="text-align:center;font-size:11px;font-weight:600;color:var(--muted);padding:4px;">Sun</div>
+          <div style="text-align:center;font-size:11px;font-weight:600;color:var(--muted);padding:4px;">Mon</div>
+          <div style="text-align:center;font-size:11px;font-weight:600;color:var(--muted);padding:4px;">Tue</div>
+          <div style="text-align:center;font-size:11px;font-weight:600;color:var(--muted);padding:4px;">Wed</div>
+          <div style="text-align:center;font-size:11px;font-weight:600;color:var(--muted);padding:4px;">Thu</div>
+          <div style="text-align:center;font-size:11px;font-weight:600;color:var(--muted);padding:4px;">Fri</div>
+          <div style="text-align:center;font-size:11px;font-weight:600;color:var(--muted);padding:4px;">Sat</div>
+        </div>
+        <div id="cal-grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;"></div>
+
+        <!-- Legend -->
+        <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,100,180,0.08);">
+          <div style="display:flex;align-items:center;gap:6px;font-size:12px;"><span style="width:14px;height:14px;border-radius:4px;border:2px solid #ff4fd8;background:rgba(255,79,216,0.15);"></span> Selected</div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:12px;"><span style="width:14px;height:14px;border-radius:50%;background:#ff4fd8;"></span> Today</div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:12px;"><span class="cal-dot" style="background:#ff4fd8;"></span> MOTS-C</div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:12px;"><span class="cal-dot" style="background:#ff8fb8;"></span> GHK-CU</div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:12px;"><span class="cal-dot" style="background:#d633ff;"></span> CJC+Ipa</div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:12px;"><span class="cal-dot" style="background:#ff1493;"></span> Retatrutide</div>
+        </div>
+      </div>
+
+      <!-- Day detail -->
+      <div class="glass" style="padding:24px;">
+        <div style="font-size:14px;font-weight:600;margin-bottom:16px;" id="cal-selected-label">Select a day</div>
+        <div id="cal-day-detail" style="min-height:200px;">
+          <div class="empty-state" style="padding:32px 12px;">
+            <i class="fa fa-calendar-day"></i>
+            <p style="font-size:13px;color:var(--muted);margin-top:10px;">Tap a date to see logs</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== HISTORY PAGE =================== -->
+  <div id="page-history" class="page" style="padding:24px;">
+    <h1 class="section-header">Injection History 📋</h1>
+    <p class="section-sub">Complete log of all injections.</p>
+
+    <div class="glass" style="padding:20px;">
+      <!-- Filters -->
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center;">
+        <select class="form-input" style="width:auto;" id="hist-filter-peptide" onchange="renderHistory()">
+          <option value="">All Peptides</option>
+          <option value="motsc">MOTS-C</option>
+          <option value="ghkcu">GHK-CU</option>
+          <option value="cjc">CJC+Ipa</option>
+          <option value="reta">Retatrutide</option>
+        </select>
+        <input type="date" class="form-input" style="width:auto;" id="hist-filter-from" onchange="renderHistory()" placeholder="From">
+        <input type="date" class="form-input" style="width:auto;" id="hist-filter-to" onchange="renderHistory()" placeholder="To">
+        <button class="btn-ghost" onclick="clearHistoryFilters()" style="padding:9px 14px;font-size:13px;">Clear</button>
+        <div style="margin-left:auto;font-size:13px;color:var(--muted);" id="hist-count"></div>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table class="data-table" id="history-table">
+          <thead>
+            <tr>
+              <th>Date & Time</th>
+              <th>Peptide</th>
+              <th>Volume</th>
+              <th>Amount</th>
+              <th>Site</th>
+              <th>Mood</th>
+              <th>Energy</th>
+              <th>Side Effects</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== PROGRESS PAGE =================== -->
+  <div id="page-progress" class="page" style="padding:24px;">
+    <h1 class="section-header">Progress Tracking 📈</h1>
+    <p class="section-sub">Visualize your health journey over time.</p>
+
+    <!-- Weight log quick add -->
+    <div class="glass" style="padding:20px;margin-bottom:20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+      <div style="font-size:14px;font-weight:600;">Log Today's Weight</div>
+      <input type="number" step="0.1" class="form-input" id="weight-input" placeholder="kg" style="width:120px;">
+      <input type="date" class="form-input" id="weight-date" style="width:160px;">
+      <button class="btn-pink" onclick="logWeight()" style="padding:10px 18px;">Save</button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;">
+      <div class="glass" style="padding:22px;">
+        <div style="font-size:14px;font-weight:600;margin-bottom:16px;">Weight Trend</div>
+        <div style="height:220px;position:relative;">
+          <canvas id="weight-chart"></canvas>
+        </div>
+      </div>
+      <div class="glass" style="padding:22px;">
+        <div style="font-size:14px;font-weight:600;margin-bottom:16px;">Weekly Injections by Peptide</div>
+        <div style="height:220px;position:relative;">
+          <canvas id="injection-chart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;">
+      <div class="glass" style="padding:22px;">
+        <div style="font-size:14px;font-weight:600;margin-bottom:16px;">Mood Over Time</div>
+        <div style="height:200px;position:relative;">
+          <canvas id="mood-chart"></canvas>
+        </div>
+      </div>
+      <div class="glass" style="padding:22px;">
+        <div style="font-size:14px;font-weight:600;margin-bottom:16px;">Energy & Sleep Trends</div>
+        <div style="height:200px;position:relative;">
+          <canvas id="wellbeing-chart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass" style="padding:22px;">
+      <div style="font-size:14px;font-weight:600;margin-bottom:16px;">Daily Injection Timeline (Last 30 Days)</div>
+      <div style="height:120px;position:relative;">
+        <canvas id="timeline-chart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== METRICS PAGE =================== -->
+  <div id="page-metrics" class="page" style="padding:24px;">
+    <h1 class="section-header">Body Metrics 💗</h1>
+    <p class="section-sub">Track your body composition and health markers.</p>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;">
+      
+      <div class="glass" style="padding:24px;">
+        <div style="font-size:15px;font-weight:600;margin-bottom:20px;">Current Metrics</div>
+        <div style="display:grid;gap:14px;">
+          <div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+              <span style="font-size:13px;color:var(--muted);">BMI</span>
+              <span style="font-size:14px;font-weight:600;color:#ff4fd8;" id="m-bmi">–</span>
+            </div>
+            <div class="vial-bar"><div class="vial-fill" id="m-bmi-bar" style="width:0;background:linear-gradient(90deg,#ff4fd8,#d633ff);"></div></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;border-bottom:1px solid rgba(255,100,180,0.06);padding-bottom:12px;">
+            <span style="font-size:13px;color:var(--muted);">Height</span>
+            <span style="font-size:14px;font-weight:600;" id="m-height">166 cm</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;border-bottom:1px solid rgba(255,100,180,0.06);padding-bottom:12px;">
+            <span style="font-size:13px;color:var(--muted);">Weight</span>
+            <span style="font-size:14px;font-weight:600;color:#ff4fd8;" id="m-weight">65 kg</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;border-bottom:1px solid rgba(255,100,180,0.06);padding-bottom:12px;">
+            <span style="font-size:13px;color:var(--muted);">Age</span>
+            <span style="font-size:14px;font-weight:600;" id="m-age">28 y</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span style="font-size:13px;color:var(--muted);">TDEE (estimate)</span>
+            <span style="font-size:14px;font-weight:600;color:#ff8fb8;" id="m-tdee">–</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass" style="padding:24px;">
+        <div style="font-size:15px;font-weight:600;margin-bottom:20px;">Other Measurements</div>
+        <div style="display:grid;gap:12px;">
+          <div>
+            <label class="form-label">Chest (cm)</label>
+            <input type="number" class="form-input" id="met-chest" placeholder="e.g. 88" min="1">
+          </div>
+          <div>
+            <label class="form-label">Body Fat % (if known)</label>
+            <input type="number" class="form-input" id="met-bf" placeholder="e.g. 22" min="1" max="60" step="0.1">
+          </div>
+          <button class="btn-pink" onclick="saveMetrics()" style="padding:11px;">Save Measurements</button>
+        </div>
+      </div>
+
+      <div class="glass" style="padding:24px;">
+        <div style="font-size:15px;font-weight:600;margin-bottom:4px;">Waist-Hip Ratio</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:16px;">Waist ÷ hips — updates as you type</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px;">
+          <div>
+            <label class="form-label">Waist (cm)</label>
+            <input type="number" class="form-input" id="met-waist" placeholder="72" min="1" step="0.1" inputmode="decimal">
+          </div>
+          <div>
+            <label class="form-label">Hips (cm)</label>
+            <input type="number" class="form-input" id="met-hips" placeholder="96" min="1" step="0.1" inputmode="decimal">
+          </div>
+        </div>
+        <div id="whr-result" style="text-align:center;padding:8px 0 4px;">
+          <div style="font-size:52px;font-weight:700;color:#ff4fd8;line-height:1;" id="whr-num">—</div>
+          <div class="vial-bar" style="margin:14px auto 0;max-width:220px;height:10px;">
+            <div class="vial-fill" id="whr-bar" style="width:0;background:linear-gradient(90deg,#ff4fd8,#d633ff);transition:width 0.25s ease;"></div>
+          </div>
+          <div style="font-size:13px;color:var(--muted);margin-top:10px;" id="whr-label">Enter waist and hip above</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== INVENTORY PAGE =================== -->
+  <div id="page-inventory" class="page" style="padding:24px;">
+    <h1 class="section-header">Vial Inventory 🧪</h1>
+    <p class="section-sub">Track your vial usage and remaining peptide supply.</p>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;" id="inventory-cards">
+      <!-- rendered by JS -->
+    </div>
+  </div>
+
+  <!-- =================== PEPTIDE DATABASE PAGE =================== -->
+  <!-- =================== BEGINNER DOSING GUIDE =================== -->
+  <div id="page-dosing-guide" class="page" style="padding:24px;">
+    <h1 class="section-header">Beginner Dosing Guide 📖</h1>
+    <p class="section-sub">XENOGENIX kit — how to mix each vial and what to inject as a beginner. Always follow your prescriber's advice.</p>
+    <div style="display:flex;flex-direction:column;gap:16px;" id="dosing-guide-cards">
+      <!-- rendered by JS -->
+    </div>
+  </div>
+
+  <div id="page-peptides" class="page" style="padding:24px;">
+    <h1 class="section-header">Peptide Database 💊</h1>
+    <p class="section-sub">Complete information and dosing guides for your protocol.</p>
+
+    <div style="display:flex;flex-direction:column;gap:14px;" id="peptide-cards">
+      <!-- rendered by JS -->
+    </div>
+  </div>
+
+  <!-- =================== CALCULATOR PAGE =================== -->
+  <div id="page-calculator" class="page" style="padding:24px;">
+    <h1 class="section-header">Calculators 🧮</h1>
+    <p class="section-sub">Precision tools for peptide preparation and dosing.</p>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;">
+      
+      <!-- Reconstitution calc -->
+      <div class="glass" style="padding:24px;">
+        <div style="font-size:15px;font-weight:600;margin-bottom:4px;"><i class="fa fa-flask mr-2" style="color:#ff4fd8;"></i> Reconstitution Calculator</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:20px;">Calculate concentration after reconstitution</div>
+        <div style="display:grid;gap:12px;">
+          <div>
+            <label class="form-label">Total Peptide (mg)</label>
+            <input type="number" class="form-input" id="rc-peptide" placeholder="e.g. 10" oninput="calcReconstitution()">
+          </div>
+          <div>
+            <label class="form-label">Bacteriostatic Water (ml)</label>
+            <input type="number" class="form-input" id="rc-water" placeholder="e.g. 2" oninput="calcReconstitution()">
+          </div>
+          <div id="rc-result" class="calc-result" style="display:none;">
+            <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Concentration</div>
+            <div style="font-size:22px;font-weight:700;color:#ff4fd8;" id="rc-conc">–</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px;" id="rc-units-per-ml">–</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Unit/dose calc -->
+      <div class="glass" style="padding:24px;">
+        <div style="font-size:15px;font-weight:600;margin-bottom:4px;"><i class="fa fa-syringe mr-2" style="color:#d633ff;"></i> Unit → Dose Converter</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:20px;">Convert syringe units to mcg or mg</div>
+        <div style="display:grid;gap:12px;">
+          <div>
+            <label class="form-label">Select Peptide</label>
+            <select class="form-input" id="uc-peptide" onchange="calcUnits()">
+              <option value="">Select...</option>
+              <option value="motsc">MOTS-C (5000mcg/ml)</option>
+              <option value="ghkcu">GHK-CU (30mg/ml)</option>
+              <option value="cjc">CJC+Ipa (5mg+5mg / 2ml)</option>
+              <option value="reta">Retatrutide (25mg/ml)</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Units drawn</label>
+            <input type="number" class="form-input" id="uc-units" step="1" min="0" placeholder="e.g. 10" oninput="calcUnits()">
+          </div>
+          <div id="uc-result" class="calc-result" style="display:none;">
+            <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Dose</div>
+            <div style="font-size:22px;font-weight:700;color:#d633ff;" id="uc-dose">–</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Remaining vial calc -->
+      <div class="glass" style="padding:24px;">
+        <div style="font-size:15px;font-weight:600;margin-bottom:4px;"><i class="fa fa-vial mr-2" style="color:#ff8fb8;"></i> Remaining Vial Calculator</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:20px;">How much is left in your vial?</div>
+        <div style="display:grid;gap:12px;">
+          <div>
+            <label class="form-label">Starting Amount (mg)</label>
+            <input type="number" class="form-input" id="rv-start" placeholder="e.g. 10" oninput="calcRemaining()">
+          </div>
+          <div>
+            <label class="form-label">Used (mg)</label>
+            <input type="number" class="form-input" id="rv-used" placeholder="e.g. 3" oninput="calcRemaining()">
+          </div>
+          <div id="rv-result" class="calc-result" style="display:none;">
+            <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Remaining</div>
+            <div style="font-size:22px;font-weight:700;color:#ff8fb8;" id="rv-remain">–</div>
+            <div class="vial-bar" style="margin-top:8px;"><div class="vial-fill" id="rv-bar" style="width:0;background:linear-gradient(90deg,#ff8fb8,#ff4fd8);"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Weekly dose estimator -->
+      <div class="glass" style="padding:24px;">
+        <div style="font-size:15px;font-weight:600;margin-bottom:4px;"><i class="fa fa-calendar-week mr-2" style="color:#ff1493;"></i> Weekly Dose Estimator</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:20px;">Total peptide used per week</div>
+        <div style="display:grid;gap:12px;">
+          <div>
+            <label class="form-label">Dose per injection (mcg)</label>
+            <input type="number" class="form-input" id="we-dose" placeholder="e.g. 1000" oninput="calcWeekly()">
+          </div>
+          <div>
+            <label class="form-label">Injections per week</label>
+            <input type="number" class="form-input" id="we-freq" placeholder="e.g. 5" oninput="calcWeekly()">
+          </div>
+          <div id="we-result" class="calc-result" style="display:none;">
+            <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Weekly Total</div>
+            <div style="font-size:22px;font-weight:700;color:#ff1493;" id="we-total">–</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px;" id="we-monthly">– monthly</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== PROTOCOL BUILDER PAGE =================== -->
+  <div id="page-protocol" class="page" style="padding:24px;">
+    <h1 class="section-header">Protocol Builder 🗒️</h1>
+    <p class="section-sub">Design and manage your peptide protocols.</p>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+      <div class="glass" style="padding:24px;">
+        <div style="font-size:15px;font-weight:600;margin-bottom:20px;">Create Protocol</div>
+        <div style="display:grid;gap:12px;">
+          <div>
+            <label class="form-label">Protocol Name</label>
+            <input type="text" class="form-input" id="proto-name" placeholder="e.g. Phase 1 – Initiation">
+          </div>
+          <div>
+            <label class="form-label">Start Date</label>
+            <input type="date" class="form-input" id="proto-start">
+          </div>
+          <div>
+            <label class="form-label">End Date</label>
+            <input type="date" class="form-input" id="proto-end">
+          </div>
+          <div>
+            <label class="form-label">Peptides</label>
+            <div style="display:flex;flex-direction:column;gap:8px;" id="proto-peptide-list">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" value="motsc" style="accent-color:#ff4fd8;"> <span style="font-size:13px;color:#ff4fd8;">🌸 MOTS-C</span></label>
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" value="ghkcu" style="accent-color:#ff8fb8;"> <span style="font-size:13px;color:#ff8fb8;">🌷 GHK-CU</span></label>
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" value="cjc" style="accent-color:#d633ff;"> <span style="font-size:13px;color:#d633ff;">💜 CJC-1295 + Ipamorelin</span></label>
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" value="reta" style="accent-color:#ff1493;"> <span style="font-size:13px;color:#ff1493;">💗 Retatrutide</span></label>
+            </div>
+          </div>
+          <div>
+            <label class="form-label">Goal / Notes</label>
+            <textarea class="form-input" id="proto-notes" rows="2" style="resize:none;" placeholder="Protocol goals..."></textarea>
+          </div>
+          <button class="btn-pink" onclick="saveProtocol()" style="padding:12px;">Save Protocol</button>
+        </div>
+      </div>
+      <div class="glass" style="padding:24px;">
+        <div style="font-size:15px;font-weight:600;margin-bottom:16px;">Saved Protocols</div>
+        <div id="protocol-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== SAFETY PAGE =================== -->
+  <div id="page-safety" class="page" style="padding:24px;">
+    <h1 class="section-header">Safety Guide 🛡️</h1>
+    <p class="section-sub">Informational reference — always consult a medical professional.</p>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;">
+      <div class="glass" style="padding:22px;border-left:3px solid #ff4fd8;">
+        <div style="font-size:14px;font-weight:700;color:#ff4fd8;margin-bottom:12px;"><i class="fa fa-rotate mr-2"></i> Injection Site Rotation</div>
+        <ul style="font-size:13px;color:var(--muted);line-height:1.8;list-style:none;padding:0;">
+          <li>• Always rotate injection sites to prevent lipodystrophy</li>
+          <li>• Keep a minimum 2cm between sites in the same area</li>
+          <li>• Common SubQ sites: abdomen, thigh, upper arm, glutes</li>
+          <li>• Wait at least 3–5 days before reusing the same spot</li>
+          <li>• Use this app's site tracker to monitor rotations</li>
+        </ul>
+      </div>
+      <div class="glass" style="padding:22px;border-left:3px solid #ff8fb8;">
+        <div style="font-size:14px;font-weight:700;color:#ff8fb8;margin-bottom:12px;"><i class="fa fa-snowflake mr-2"></i> Storage Requirements</div>
+        <ul style="font-size:13px;color:var(--muted);line-height:1.8;list-style:none;padding:0;">
+          <li>• Unreconstituted: store in freezer (–20°C)</li>
+          <li>• After reconstitution: refrigerate (2–8°C)</li>
+          <li>• Do NOT freeze reconstituted peptides</li>
+          <li>• Keep away from direct light</li>
+          <li>• Use within 30 days after reconstitution</li>
+          <li>• Never shake — swirl gently to mix</li>
+        </ul>
+      </div>
+      <div class="glass" style="padding:22px;border-left:3px solid #d633ff;">
+        <div style="font-size:14px;font-weight:700;color:#d633ff;margin-bottom:12px;"><i class="fa fa-droplet mr-2"></i> Hydration</div>
+        <ul style="font-size:13px;color:var(--muted);line-height:1.8;list-style:none;padding:0;">
+          <li>• Aim for 2–3L of water daily</li>
+          <li>• Increase intake on injection days</li>
+          <li>• Track water consumption in this app</li>
+          <li>• Proper hydration supports peptide efficacy</li>
+          <li>• Electrolytes may help on high-dose days</li>
+        </ul>
+      </div>
+      <div class="glass" style="padding:22px;border-left:3px solid #ff1493;">
+        <div style="font-size:14px;font-weight:700;color:#ff1493;margin-bottom:12px;"><i class="fa fa-triangle-exclamation mr-2"></i> Emergency Signs</div>
+        <ul style="font-size:13px;color:var(--muted);line-height:1.8;list-style:none;padding:0;">
+          <li>• Severe allergic reaction: seek help immediately</li>
+          <li>• Unusual swelling, redness or warmth at site</li>
+          <li>• Persistent nausea or vomiting</li>
+          <li>• Severe headache or vision changes</li>
+          <li>• Difficulty breathing</li>
+          <li>• Stop immediately and contact a physician</li>
+        </ul>
+      </div>
+      <div class="glass" style="padding:22px;border-left:3px solid #ff4fd8;">
+        <div style="font-size:14px;font-weight:700;color:#ff4fd8;margin-bottom:12px;"><i class="fa fa-clipboard-check mr-2"></i> Best Practices</div>
+        <ul style="font-size:13px;color:var(--muted);line-height:1.8;list-style:none;padding:0;">
+          <li>• Always log every injection in this app</li>
+          <li>• Track side effects consistently</li>
+          <li>• Start at beginner doses and titrate up</li>
+          <li>• Use sterile technique: clean site with alcohol</li>
+          <li>• Never share needles or vials</li>
+          <li>• Consult a physician before starting any protocol</li>
+        </ul>
+      </div>
+      <div class="glass" style="padding:22px;border-left:3px solid #ff8fb8;">
+        <div style="font-size:14px;font-weight:700;color:#ff8fb8;margin-bottom:12px;"><i class="fa fa-info-circle mr-2"></i> General Disclaimer</div>
+        <p style="font-size:13px;color:var(--muted);line-height:1.8;">This app is for personal tracking purposes only. It does not provide medical advice. All information is educational and informational. Always consult a qualified healthcare professional before starting, stopping, or modifying any peptide protocol. Use at your own risk.</p>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end main-content -->
+
+<!-- FAB -->
+
+<button id="fab" onclick="showPage('log')" title="Log Injection">
+  <i class="fa fa-plus"></i>
+</button>
+
+<!-- ===== LOG DETAIL MODAL ===== -->
+<div class="modal-overlay" id="log-inspire-modal">
+  <div class="modal-box" style="text-align:center;max-width:420px;">
+    <div id="log-inspire-icon" style="font-size:48px;margin-bottom:12px;">✨</div>
+    <div id="log-inspire-title" style="font-size:18px;font-weight:700;color:#ff4fd8;margin-bottom:10px;">Well done!</div>
+    <p id="log-inspire-message" style="font-size:15px;line-height:1.65;color:var(--text);margin-bottom:20px;"></p>
+    <button class="btn-pink" style="width:100%;padding:12px 18px;" onclick="closeLogInspiration()">Back to Dashboard</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="log-detail-modal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+      <div style="font-size:17px;font-weight:600;">Injection Detail</div>
+      <button onclick="closeModal('log-detail-modal')" class="btn-ghost" style="padding:6px 10px;"><i class="fa fa-times"></i></button>
+    </div>
+    <div id="log-detail-content"></div>
+  </div>
+</div>
+
+
+<script src="/js/00-namespace.js"></script>
+<script src="/js/config/peptides.js"></script>
+<script src="/js/state.js"></script>
+<script src="/js/storage.js"></script>
+<script src="/js/scheduling.js"></script>
+<script src="/js/utils/helpers.js"></script>
+<script src="/js/ui/toast.js"></script>
+<script src="/js/ui/modal.js"></script>
+<script src="/js/ui/confetti.js"></script>
+<script src="/js/charts.js"></script>
+<script src="/js/ui/onboarding.js"></script>
+<script src="/js/ui/init.js"></script>
+<script src="/js/ui/navigation.js"></script>
+<script src="/js/ui/dashboard.js"></script>
+<script src="/js/ui/logging.js"></script>
+<script src="/js/ui/calendar.js"></script>
+<script src="/js/ui/history.js"></script>
+<script src="/js/ui/inventory.js"></script>
+<script src="/js/ui/dosing-guide.js"></script>
+<script src="/js/ui/peptide-cards.js"></script>
+<script src="/js/ui/weight.js"></script>
+<script src="/js/ui/metrics.js"></script>
+<script src="/js/ui/protocol.js"></script>
+<script src="/js/ui/calculators.js"></script>
+<script src="/js/ui/quick-mood.js"></script>
+<script src="/js/ui/theme.js"></script>
+<script src="/js/ui/search.js"></script>
+<script src="/js/ui/data-transfer.js"></script>
+<script src="/js/ui/warnings.js"></script>
+<script src="/js/app.js"></script>
+<script src="/js/99-globals.js"></script>
+<script src="/pwa.js" defer></script>
+</body>
+</html>

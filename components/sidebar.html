@@ -1,0 +1,90 @@
+<!-- ===== SIDEBAR ===== -->
+<div id="sidebar">
+  <div style="padding:20px 16px;border-bottom:1px solid rgba(255,100,180,0.08);">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#ff4fd8,#d633ff);display:flex;align-items:center;justify-content:center;font-size:18px;">🌸</div>
+      <div>
+        <div style="font-family:'Playfair Display',serif;font-size:18px;font-weight:600;line-height:1.2;" class="gradient-text">LUMÉ</div>
+        <div style="font-size:10px;color:var(--muted);letter-spacing:0.15em;text-transform:uppercase;">Peptide Intelligence</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- User badge -->
+  <div style="padding:14px 16px;border-bottom:1px solid rgba(255,100,180,0.06);">
+    <div class="glass" style="padding:12px;display:flex;align-items:center;gap:10px;">
+      <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,rgba(255,79,216,0.3),rgba(214,51,255,0.2));display:flex;align-items:center;justify-content:center;font-size:16px;border:2px solid rgba(255,79,216,0.2);">✨</div>
+      <div>
+        <div style="font-size:13px;font-weight:600;" id="sidebar-name">Loading...</div>
+        <div style="font-size:11px;color:var(--muted);" id="sidebar-stats">28y · 166cm · 65kg</div>
+      </div>
+    </div>
+  </div>
+
+  <nav style="padding:10px 0;flex:1;overflow-y:auto;">
+    <div style="padding:8px 16px 4px;font-size:10px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;">Main</div>
+    <div class="nav-item active" onclick="showPage('dashboard')">
+      <i class="fa fa-home" style="width:16px;"></i> Dashboard
+    </div>
+    <div class="nav-item" onclick="showPage('log')">
+      <i class="fa fa-syringe" style="width:16px;"></i> Log Injection
+    </div>
+    <div class="nav-item" onclick="showPage('calendar')">
+      <i class="fa fa-calendar" style="width:16px;"></i> Calendar
+    </div>
+    <div class="nav-item" onclick="showPage('history')">
+      <i class="fa fa-clock-rotate-left" style="width:16px;"></i> History
+    </div>
+    
+    <div style="padding:8px 16px 4px;font-size:10px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-top:8px;">Tracking</div>
+    <div class="nav-item" onclick="showPage('progress')">
+      <i class="fa fa-chart-line" style="width:16px;"></i> Progress
+    </div>
+    <div class="nav-item" onclick="showPage('metrics')">
+      <i class="fa fa-heart-pulse" style="width:16px;"></i> Body Metrics
+    </div>
+    <div class="nav-item" onclick="showPage('inventory')">
+      <i class="fa fa-vials" style="width:16px;"></i> Vial Inventory
+    </div>
+    
+    <div style="padding:8px 16px 4px;font-size:10px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-top:8px;">Tools</div>
+    <div class="nav-item" onclick="showPage('dosing-guide')">
+      <i class="fa fa-book-medical" style="width:16px;"></i> Beginner Dosing Guide
+    </div>
+    <div class="nav-item" onclick="showPage('peptides')">
+      <i class="fa fa-database" style="width:16px;"></i> Peptide Database
+    </div>
+    <div class="nav-item" onclick="showPage('calculator')">
+      <i class="fa fa-calculator" style="width:16px;"></i> Calculators
+    </div>
+    <div class="nav-item" onclick="showPage('protocol')">
+      <i class="fa fa-clipboard-list" style="width:16px;"></i> Protocol Builder
+    </div>
+    <div class="nav-item" onclick="showPage('safety')">
+      <i class="fa fa-shield-heart" style="width:16px;"></i> Safety Guide
+    </div>
+    
+    <div style="padding:8px 16px 4px;font-size:10px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-top:8px;">Settings</div>
+    <div class="nav-item" onclick="toggleDarkMode()">
+      <i class="fa fa-sun" id="theme-icon" style="width:16px;"></i> <span id="theme-label">Light Mode</span>
+    </div>
+    <div class="nav-item" onclick="exportData()">
+      <i class="fa fa-download" style="width:16px;"></i> Export Data
+    </div>
+    <div class="nav-item" onclick="document.getElementById('import-file').click()">
+      <i class="fa fa-upload" style="width:16px;"></i> Import Data
+    </div>
+    <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+  </nav>
+
+  <!-- Streak widget -->
+  <div style="padding:12px 16px;border-top:1px solid rgba(255,100,180,0.08);">
+    <div class="glass" style="padding:12px;display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:2px;">Injection Streak</div>
+        <div style="font-size:20px;font-weight:700;color:#ff4fd8;" id="sidebar-streak">0 days</div>
+      </div>
+      <span style="font-size:28px;" class="streak-fire">🔥</span>
+    </div>
+  </div>
+</div>
