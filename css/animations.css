@@ -34,23 +34,6 @@
   }
 
 
-  /* FAB */
-  #fab {
-    position: fixed; bottom: 28px; right: 28px; z-index: 100;
-    width: 60px; height: 60px; border-radius: 50%;
-    background: linear-gradient(135deg, #ff4fd8, #d633ff);
-    box-shadow: 0 8px 30px rgba(255,79,216,0.5);
-    cursor: pointer; display: flex; align-items: center; justify-content: center;
-    transition: all 0.3s; border: none; color: white; font-size: 22px;
-    animation: fab-pulse 3s ease-in-out infinite;
-  }
-  #fab:hover { transform: scale(1.1) rotate(45deg); box-shadow: 0 12px 40px rgba(255,79,216,0.6); }
-  @keyframes fab-pulse {
-    0%, 100% { box-shadow: 0 8px 30px rgba(255,79,216,0.5); }
-    50% { box-shadow: 0 8px 40px rgba(255,79,216,0.7), 0 0 60px rgba(255,79,216,0.2); }
-  }
-
-
   /* TOAST */
   #toast-container { position: fixed; top: 20px; right: 20px; z-index: 300; display: flex; flex-direction: column; gap: 8px; }
   .toast {

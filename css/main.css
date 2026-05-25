@@ -1,5 +1,8 @@
 /* Core layout & components */
 * { box-sizing: border-box; }
+
+/* FAB removed — hide if cached HTML still includes #fab */
+#fab { display: none !important; visibility: hidden !important; pointer-events: none !important; }
   
   :root {
     --motsc: #ff4fd8;
@@ -296,9 +299,8 @@
   }
   @media (max-width: 768px) {
     #sidebar { display: none; }
-    #main-content { margin-left: 0 !important; padding-bottom: 80px; }
-    #mobile-nav { display: flex; justify-content: space-around; }
-    #fab { bottom: 90px; }
+    #main-content { margin-left: 0 !important; padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+    #mobile-nav { display: flex; justify-content: space-around; align-items: center; }
   }
 
   /* EXPANDABLE CARDS */
@@ -358,7 +360,7 @@
 
   /* PRINT */
   @media print {
-    #sidebar, #fab, #mobile-nav, #toast-container, .topbar, .no-print { display: none !important; }
+    #sidebar, #mobile-nav, #toast-container, .topbar, .no-print { display: none !important; }
     #main-content { margin: 0; }
     .glass { background: white; border: 1px solid #eee; }
   }
